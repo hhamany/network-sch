@@ -1,0 +1,1021 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #000;
+    color: #00ff41;
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .scanlines {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,65,0.015) 2px, rgba(0,255,65,0.015) 4px);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  }
+
+  .header {
+    text-align: center; padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid #00ff4133;
+    margin-bottom: 2rem;
+  }
+
+  .snake-icon {
+    font-size: 2.5rem; display: block; margin-bottom: 0.5rem;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 900;
+    color: #00ff41;
+    text-shadow: 0 0 20px #00ff4166;
+    letter-spacing: 3px;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    color: #00aa2a;
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #00ff4115;
+    border: 1px solid #00ff4144;
+    color: #00ff41;
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-top: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  .nav {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 2rem;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid #00ff4144;
+    color: #00aa2a;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: #00ff4118;
+    border-color: #00ff41;
+    color: #00ff41;
+    box-shadow: 0 0 8px #00ff4133;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 0;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .time-col {
+    padding: 0 1rem 0 0;
+    position: relative;
+  }
+
+  .time-badge {
+    background: #00ff411a;
+    border: 1px solid #00ff4155;
+    color: #00ff41;
+    font-size: 0.7rem;
+    padding: 4px 8px;
+    display: inline-block;
+    white-space: nowrap;
+    border-radius: 2px;
+  }
+
+  .time-line {
+    position: absolute;
+    left: 50%; top: 28px; bottom: -20px;
+    width: 1px;
+    background: #00ff4122;
+  }
+
+  .content-col {
+    background: #00ff410a;
+    border: 1px solid #00ff4122;
+    border-left: 3px solid #00ff41;
+    padding: 1rem 1.2rem;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .section-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    color: #00ff41;
+    letter-spacing: 2px;
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+  }
+
+  .item-title {
+    color: #eaffd0;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Space Grotesk', sans-serif;
+    margin-bottom: 0.4rem;
+  }
+
+  .item-desc {
+    color: #557a4a;
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.6rem; }
+  .tag {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    border: 1px solid;
+  }
+  .tag-demo { color: #00d4ff; border-color: #00d4ff44; background: #00d4ff0d; }
+  .tag-activity { color: #ffcc00; border-color: #ffcc0044; background: #ffcc000d; }
+  .tag-quiz { color: #ff6ec7; border-color: #ff6ec744; background: #ff6ec70d; }
+  .tag-script { color: #00ff41; border-color: #00ff4144; background: #00ff410d; }
+  .tag-lab { color: #ff8c00; border-color: #ff8c0044; background: #ff8c000d; }
+
+  .script-box {
+    background: #000;
+    border: 1px solid #00ff4133;
+    border-left: 3px solid #00ff41;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .script-label {
+    position: absolute; top: -10px; left: 12px;
+    background: #000;
+    color: #00ff41;
+    font-size: 0.65rem;
+    padding: 0 6px;
+    letter-spacing: 2px;
+  }
+
+  .script-text {
+    color: #c8f5b0;
+    font-size: 0.82rem;
+    line-height: 1.85;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 300;
+  }
+
+  .script-text .highlight {
+    color: #00ff41;
+    font-weight: 600;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .script-text .action {
+    color: #ffcc00;
+    font-style: italic;
+    font-size: 0.75rem;
+  }
+
+  .analogy-card {
+    background: linear-gradient(135deg, #001a00, #000d00);
+    border: 1px solid #00ff4133;
+    padding: 1.25rem;
+    margin: 1rem 0;
+    border-radius: 4px;
+  }
+
+  .analogy-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 0.75rem;
+  }
+
+  .analogy-icon {
+    width: 36px; height: 36px;
+    background: #00ff411a;
+    border: 1px solid #00ff4144;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    border-radius: 2px;
+  }
+
+  .analogy-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: #00ff41;
+    letter-spacing: 1px;
+  }
+
+  .analogy-body {
+    color: #8dcc78;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .quiz-item {
+    background: #00ff410a;
+    border: 1px solid #00ff4122;
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 2px;
+  }
+  .quiz-item:hover { background: #00ff4118; border-color: #00ff4155; }
+
+  .quiz-q {
+    color: #ffcc00;
+    font-size: 0.82rem;
+    margin-bottom: 0.4rem;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .quiz-a {
+    color: #00ff41;
+    font-size: 0.78rem;
+    display: none;
+    border-top: 1px solid #00ff4122;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+    line-height: 1.6;
+  }
+  .quiz-item.open .quiz-a { display: block; }
+
+  .quiz-hint { color: #557a4a; font-size: 0.7rem; margin-top: 0.25rem; }
+
+  .lab-box {
+    background: #0a0f0a;
+    border: 1px solid #00ff4133;
+    padding: 1.25rem;
+    margin: 1rem 0;
+    font-size: 0.78rem;
+  }
+
+  .lab-title {
+    color: #ff8c00;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .cmd {
+    background: #000;
+    border: 1px solid #00ff4133;
+    color: #00ff41;
+    padding: 0.6rem 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    margin: 0.4rem 0;
+    display: block;
+    border-radius: 2px;
+  }
+  .cmd::before { content: '> '; color: #00ff4166; }
+
+  .mistake-item {
+    display: flex; gap: 12px;
+    padding: 0.9rem 1rem;
+    border: 1px solid #ff3e3e22;
+    background: #ff3e3e08;
+    margin: 0.6rem 0;
+    border-radius: 2px;
+  }
+  .mistake-num {
+    color: #ff3e3e;
+    font-size: 0.9rem;
+    font-weight: 700;
+    min-width: 24px;
+    font-family: 'Orbitron', monospace;
+  }
+  .mistake-text { color: #cc8080; font-size: 0.8rem; line-height: 1.6; font-family: 'Space Grotesk', sans-serif; }
+  .mistake-fix { color: #00ff41; font-size: 0.75rem; margin-top: 0.3rem; }
+
+  .osi-grid {
+    display: grid; gap: 4px; margin: 1rem 0;
+  }
+  .osi-row {
+    display: grid; grid-template-columns: 45px 1fr 1fr;
+    gap: 8px; align-items: center;
+  }
+  .osi-num {
+    text-align: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 8px 4px;
+    border-radius: 2px;
+  }
+  .osi-name {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    font-family: 'Share Tech Mono', monospace;
+    border-radius: 2px;
+  }
+  .osi-analogy {
+    padding: 6px 10px;
+    color: #557a4a;
+    font-size: 0.72rem;
+    font-family: 'Space Grotesk', sans-serif;
+    font-style: italic;
+  }
+  .l7 { background: #00d4ff11; border: 1px solid #00d4ff33; color: #00d4ff; }
+  .l6 { background: #7b61ff11; border: 1px solid #7b61ff33; color: #a78bfa; }
+  .l5 { background: #ff6ec711; border: 1px solid #ff6ec733; color: #ff6ec7; }
+  .l4 { background: #ffcc0011; border: 1px solid #ffcc0033; color: #ffcc00; }
+  .l3 { background: #ff8c0011; border: 1px solid #ff8c0033; color: #ff8c00; }
+  .l2 { background: #00ff4111; border: 1px solid #00ff4133; color: #00ff41; }
+  .l1 { background: #888;    border: 1px solid #aaa3; color: #bbb; }
+
+  .compare-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0;
+  }
+  .compare-card {
+    padding: 1.1rem;
+    border-radius: 4px;
+  }
+  .compare-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    letter-spacing: 1px;
+  }
+  .compare-row {
+    display: flex; gap: 8px; margin: 0.3rem 0;
+    font-size: 0.75rem;
+    font-family: 'Space Grotesk', sans-serif;
+    color: #8dcc78;
+  }
+  .compare-row::before { content: '—'; color: #00ff4144; flex-shrink: 0; }
+
+  .tcp-card { background: #001a2e; border: 1px solid #00d4ff33; }
+  .tcp-title { color: #00d4ff; }
+  .udp-card { background: #1a0d00; border: 1px solid #ff8c0033; }
+  .udp-title { color: #ff8c00; }
+
+  .ccna-tier {
+    display: flex; flex-direction: column; gap: 8px; margin: 1rem 0;
+  }
+  .ccna-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: #00ff410a;
+    border: 1px solid #00ff4122;
+    padding: 0.9rem 1.1rem;
+    border-radius: 2px;
+  }
+  .ccna-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #00ff411a;
+    border: 1px solid #00ff4155;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+    color: #00ff41;
+    flex-shrink: 0;
+    font-family: 'Orbitron', monospace;
+  }
+  .ccna-body { flex: 1; }
+  .ccna-ttitle { color: #eaffd0; font-size: 0.85rem; font-weight: 600; font-family: 'Space Grotesk', sans-serif; }
+  .ccna-tdesc { color: #557a4a; font-size: 0.75rem; margin-top: 0.2rem; font-family: 'Space Grotesk', sans-serif; line-height: 1.5; }
+
+  h3 {
+    color: #00ff41;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    margin: 1.75rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #00ff4122;
+  }
+
+  .divider { height: 1px; background: #00ff4115; margin: 1.5rem 0; }
+
+  .prompt-row { font-size: 0.7rem; color: #00ff4155; margin-bottom: 0.5rem; }
+  .prompt-cursor { animation: blink 1s step-end infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .footer {
+    text-align: center;
+    padding-top: 2.5rem;
+    border-top: 1px solid #00ff4122;
+    margin-top: 3rem;
+  }
+  .footer-text { color: #557a4a; font-size: 0.7rem; letter-spacing: 3px; }
+
+  @media(max-width:600px) {
+    .timeline-item { grid-template-columns: 75px 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .osi-row { grid-template-columns: 35px 1fr; }
+    .osi-analogy { display: none; }
+  }
+</style>
+
+<div class="scanlines"></div>
+<div class="container">
+
+  <div class="header">
+    <span class="snake-icon">🐍</span>
+    <div class="title">NETWORK ESSENTIALS</div>
+    <div class="subtitle">Snake Chaos House — Workshop v1.0</div>
+    <div class="badge">⬛ 90 MIN &nbsp;|&nbsp; LEVEL 1–2 &nbsp;|&nbsp; CCNA TRACK</div>
+  </div>
+
+  <div class="prompt-row">snake@chaos:~$ load_workshop --mode=instructor<span class="prompt-cursor">_</span></div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="show('timeline')">[ TIMELINE ]</button>
+    <button class="nav-btn" onclick="show('scripts')">[ SCRIPTS ]</button>
+    <button class="nav-btn" onclick="show('analogies')">[ ANALOGIES ]</button>
+    <button class="nav-btn" onclick="show('osi')">[ OSI + TCP/IP ]</button>
+    <button class="nav-btn" onclick="show('tcpudp')">[ TCP vs UDP ]</button>
+    <button class="nav-btn" onclick="show('labs')">[ LIVE LABS ]</button>
+    <button class="nav-btn" onclick="show('quiz')">[ QUIZ BANK ]</button>
+    <button class="nav-btn" onclick="show('mistakes')">[ MISTAKES ]</button>
+    <button class="nav-btn" onclick="show('ccna')">[ CCNA PATH ]</button>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="section active" id="sec-timeline">
+    <h3>// FULL WORKSHOP TIMELINE — 90 MINUTES</h3>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">00:00</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// BOOT SEQUENCE</div>
+        <div class="item-title">The Hacker Opening — Energy Injection</div>
+        <div class="item-desc">Walk in with black hoodie energy. No slides yet. Drop the mic opener, ask the scary question, reveal the secret. Get the room alive in 60 seconds.</div>
+        <div class="tag-row"><span class="tag tag-script">SCRIPT</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">00:05</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// MODULE 1</div>
+        <div class="item-title">What IS a Network? (The Pizza Analogy)</div>
+        <div class="item-desc">Break down the concept of networks using food delivery, phones & WhatsApp. Introduce: nodes, links, protocols. Quick show of hands quiz.</div>
+        <div class="tag-row"><span class="tag tag-quiz">QUIZ</span><span class="tag tag-activity">ACTIVITY</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">00:18</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// MODULE 2</div>
+        <div class="item-title">The OSI Model — 7 Layers of Chaos</div>
+        <div class="item-desc">Use the "postal system" mega-analogy. Mnemonic. Visual layer breakdown. Stop at each layer with a one-liner. No boring slides — use movement.</div>
+        <div class="tag-row"><span class="tag tag-activity">ACTIVITY</span><span class="tag tag-script">SCRIPT</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">00:33</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// MODULE 3</div>
+        <div class="item-title">TCP/IP — The Real Internet Stack</div>
+        <div class="item-desc">4-layer model explained fast. Focus on Application, Transport, Internet, Network Access. Show where HTTP, TCP, IP, Ethernet live. Relate to real browsing.</div>
+        <div class="tag-row"><span class="tag tag-demo">DEMO</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">00:43</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// BREAK</div>
+        <div class="item-title">5-Minute Chaos Break + Meme Poll</div>
+        <div class="item-desc">Show a networking meme. Ask students to find their IP address on their phone (sneaky pre-lab). Keep energy up.</div>
+        <div class="tag-row"><span class="tag tag-activity">ACTIVITY</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">00:48</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// MODULE 4</div>
+        <div class="item-title">IP Addressing — Your Network Passport</div>
+        <div class="item-desc">IPv4 structure, public vs private, subnets intro using street addresses. Show 192.168.x.x vs 8.8.8.8. Quick ipconfig/ifconfig demo.</div>
+        <div class="tag-row"><span class="tag tag-lab">LAB</span><span class="tag tag-quiz">QUIZ</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">01:03</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// MODULE 5</div>
+        <div class="item-title">TCP vs UDP — The Reliable vs The Reckless</div>
+        <div class="item-desc">Use the WhatsApp vs live stream analogy. When do you need each? Quiz: "what protocol does gaming use?" Live demo: ping test showing latency.</div>
+        <div class="tag-row"><span class="tag tag-lab">LAB</span><span class="tag tag-quiz">QUIZ</span><span class="tag tag-demo">DEMO</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">01:18</div><div class="time-line"></div></div>
+      <div class="content-col">
+        <div class="section-label">// FINALE</div>
+        <div class="item-title">CCNA Teaser + Career Path Reveal</div>
+        <div class="item-desc">Connect everything to CCNA certification. Show salary data. What they just learned = 20% of CCNA. Drop the "you're already doing it" moment.</div>
+        <div class="tag-row"><span class="tag tag-script">SCRIPT</span></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="time-col"><div class="time-badge">01:25</div></div>
+      <div class="content-col">
+        <div class="section-label">// SHUTDOWN SEQUENCE</div>
+        <div class="item-title">Epic Closing + Call to Action</div>
+        <div class="item-desc">Recap in exactly 60 seconds. Drop the challenge. QR code to next workshop. Leave them wanting more.</div>
+        <div class="tag-row"><span class="tag tag-script">SCRIPT</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <div class="section" id="sec-scripts">
+    <h3>// INSTRUCTOR SCRIPTS</h3>
+
+    <div class="script-box">
+      <div class="script-label">OPENING — 00:00</div>
+      <div class="script-text">
+        <span class="action">[Walk in. Don't say hello. Stare at the room for 3 seconds. Then:]</span><br><br>
+        "Let me ask you something. <span class="highlight">Right now</span>, you are all connected to the same WiFi, breathing the same air, and somehow — none of you can explain how a single message gets from your phone to your friend's phone. That's embarrassing. But also? <span class="highlight">That's why I'm here.</span>"<br><br>
+        <span class="action">[Pause. Let it land.]</span><br><br>
+        "Today in 90 minutes, you're going to understand something that took engineers <span class="highlight">decades</span> to build. The Internet. Not the vibes of it — the actual, mechanical, beautiful chaos of it. And by the end, you're going to look at your phone differently."<br><br>
+        "I'm your instructor. Welcome to <span class="highlight">Snake Chaos House.</span> Let's get it."
+      </div>
+    </div>
+
+    <div class="script-box">
+      <div class="script-label">MODULE 1 — WHAT IS A NETWORK?</div>
+      <div class="script-text">
+        "Okay — quick question. <span class="highlight">Hands up</span> if you've used WiFi today."<br>
+        <span class="action">[Everyone raises hand]</span><br>
+        "Okay. <span class="highlight">Keep your hand up</span> if you know how WiFi actually works."<br>
+        <span class="action">[Most hands go down — laugh with them, not at them]</span><br><br>
+        "Beautiful. That's honesty. Let's fix that.<br><br>
+        A network is literally just: <span class="highlight">devices that can talk to each other.</span> That's it. Your WhatsApp group chat? That's a network concept. Your apartment building's WiFi? Network. The cables under the ocean connecting continents? Absolute mega-network.<br><br>
+        Think of it like this — a network is like a city. You have <span class="highlight">roads</span> (cables/wireless signals), <span class="highlight">addresses</span> (IP addresses), <span class="highlight">buildings</span> (devices/servers), and <span class="highlight">rules</span> for how traffic flows (protocols). Without any one of those? Chaos. The good kind."
+      </div>
+    </div>
+
+    <div class="script-box">
+      <div class="script-label">MODULE 2 — OSI MODEL</div>
+      <div class="script-text">
+        "Alright. The OSI model. Seven layers. I'm not going to lie to you — when most people first see this, they want to close their laptop and become a chef. Don't.<br><br>
+        Here's the secret: <span class="highlight">the OSI model is just a way of organizing the chaos.</span> Imagine you want to send a letter. You write it, put it in an envelope, write the address, hand it to the post office, they load it on a truck, it drives to a sorting facility, then another truck, then a mailman, and finally — it lands in someone's hands.<br><br>
+        <span class="highlight">Each step = one layer.</span> The OSI model is just that — a 7-step journey your data takes. Let's walk through it like we're the data."<br><br>
+        <span class="action">[Point to yourself]</span> "You are a piece of data. You start at Layer 7 — the Application layer. That's where the human lives. Gmail, Chrome, WhatsApp. That's where you were born."
+      </div>
+    </div>
+
+    <div class="script-box">
+      <div class="script-label">MODULE 5 — TCP vs UDP</div>
+      <div class="script-text">
+        "Okay. Two protocols walk into a room. TCP and UDP. TCP says: 'Did you get my message?' UDP says: 'I don't care.' <span class="action">[pause for laugh]</span><br><br>
+        For real though — imagine you're sending a bank transfer. You NEED every single number to arrive correctly. <span class="highlight">That's TCP.</span> It checks every packet. If something gets lost, it asks again. Like a responsible adult.<br><br>
+        Now imagine you're on a live Twitch stream. If one frame drops, you don't pause the whole thing and rewind. You just... keep watching. <span class="highlight">That's UDP.</span> Fast, reckless, perfect for real-time stuff.<br><br>
+        Gaming, video calls, live streams? <span class="highlight">UDP.</span> Banking, file downloads, loading websites? <span class="highlight">TCP.</span> Questions?"
+      </div>
+    </div>
+
+    <div class="script-box">
+      <div class="script-label">CLOSING — 01:25</div>
+      <div class="script-text">
+        <span class="action">[Stand at front. Slow down energy. Make it feel like a movie ending.]</span><br><br>
+        "Ninety minutes ago, you couldn't explain how a message travels from your phone to another continent. Now?<br><br>
+        You know what a <span class="highlight">network</span> is. You know the <span class="highlight">OSI model</span>. You understand <span class="highlight">TCP/IP</span>. You can read an <span class="highlight">IP address</span>. You know when to use <span class="highlight">TCP vs UDP</span>. And you ran actual <span class="highlight">live commands</span> in a terminal.<br><br>
+        That's not nothing. That's <span class="highlight">CCNA-level fundamentals.</span><br><br>
+        So here's my challenge to you: go home, open a terminal, run <span class="highlight">ping google.com</span> and think about every layer of the OSI model that just fired to make that happen. If that blows your mind? Come back. Next workshop goes deeper.<br><br>
+        I'm <span class="highlight">[your name]</span>. This was Snake Chaos House. Get out of here."<br>
+        <span class="action">[Drop mic / close laptop / walk away. No questions unless asked.]</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANALOGIES -->
+  <div class="section" id="sec-analogies">
+    <h3>// REAL-LIFE ANALOGIES BANK</h3>
+
+    <div class="analogy-card">
+      <div class="analogy-header">
+        <div class="analogy-icon">🌆</div>
+        <div class="analogy-title">NETWORK BASICS — The City</div>
+      </div>
+      <div class="analogy-body">
+        A computer network is a city. <strong>Devices</strong> = buildings. <strong>IP addresses</strong> = street addresses. <strong>Cables/WiFi</strong> = roads and highways. <strong>Routers</strong> = traffic cops at intersections. <strong>Protocols</strong> = traffic laws. Without the laws, everyone drives into each other. The internet is just thousands of cities connected by mega-highways.
+      </div>
+    </div>
+
+    <div class="analogy-card">
+      <div class="analogy-header">
+        <div class="analogy-icon">📬</div>
+        <div class="analogy-title">OSI MODEL — The Post Office Journey</div>
+      </div>
+      <div class="analogy-body">
+        You write a letter (Application). You seal & translate it to a standard format (Presentation). You open a "session" with the post office (Session). You choose which delivery truck — fast or confirmed (Transport). You write the destination city on it (Network/IP). You hand it to your local post van with the exact route (Data Link). The van physically drives it (Physical). Each layer wraps around the previous one — like an envelope inside an envelope.
+      </div>
+    </div>
+
+    <div class="analogy-card">
+      <div class="analogy-header">
+        <div class="analogy-icon">🍕</div>
+        <div class="analogy-title">TCP/IP — Pizza Delivery App</div>
+      </div>
+      <div class="analogy-body">
+        You open the app (Application Layer). You order — the order gets structured in a format both sides understand (Transport). The delivery system routes the pizza to your city, then street, then door (Internet Layer). The actual scooter physically moves on roads (Network Access). TCP/IP is just how modern internet does this — in 4 layers instead of 7, much faster to work with.
+      </div>
+    </div>
+
+    <div class="analogy-card">
+      <div class="analogy-header">
+        <div class="analogy-icon">🏠</div>
+        <div class="analogy-title">IP ADDRESSING — House Numbers</div>
+      </div>
+      <div class="analogy-body">
+        Every device needs an address so data knows where to go. 192.168.1.5 = "apartment 5, building 1, block 192, neighborhood 168." The 192.168.x.x range is private — like addresses inside a gated community. 8.8.8.8 (Google) is public — like a famous landmark anyone can find. Your router translates between the two using NAT (Network Address Translation) — it's the gatekeeper.
+      </div>
+    </div>
+
+    <div class="analogy-card">
+      <div class="analogy-header">
+        <div class="analogy-icon">📱</div>
+        <div class="analogy-title">TCP vs UDP — WhatsApp vs Twitch</div>
+      </div>
+      <div class="analogy-body">
+        TCP = WhatsApp. "Message delivered ✓✓" It confirms every single thing arrives. Slow but reliable. Perfect for important data. UDP = Live Twitch stream. The streamer doesn't wait for your buffering. The stream keeps going. If you miss a frame, you miss it. Fast but not guaranteed. Gaming, voice calls, video streaming all use UDP because speed > perfection.
+      </div>
+    </div>
+  </div>
+
+  <!-- OSI + TCP/IP -->
+  <div class="section" id="sec-osi">
+    <h3>// OSI MODEL — VISUAL BREAKDOWN</h3>
+
+    <div class="osi-grid">
+      <div class="osi-row">
+        <div class="osi-num l7">7</div>
+        <div class="osi-name l7">Application</div>
+        <div class="osi-analogy">HTTP, DNS, FTP — what the user sees</div>
+      </div>
+      <div class="osi-row">
+        <div class="osi-num l6">6</div>
+        <div class="osi-name l6">Presentation</div>
+        <div class="osi-analogy">SSL/TLS, encryption, data format</div>
+      </div>
+      <div class="osi-row">
+        <div class="osi-num l5">5</div>
+        <div class="osi-name l5">Session</div>
+        <div class="osi-analogy">Opens/closes connections</div>
+      </div>
+      <div class="osi-row">
+        <div class="osi-num l4">4</div>
+        <div class="osi-name l4">Transport</div>
+        <div class="osi-analogy">TCP / UDP — port numbers</div>
+      </div>
+      <div class="osi-row">
+        <div class="osi-num l3">3</div>
+        <div class="osi-name l3">Network</div>
+        <div class="osi-analogy">IP addressing, routing</div>
+      </div>
+      <div class="osi-row">
+        <div class="osi-num l2">2</div>
+        <div class="osi-name l2">Data Link</div>
+        <div class="osi-analogy">MAC addresses, switches, frames</div>
+      </div>
+      <div class="osi-row">
+        <div class="osi-num l1">1</div>
+        <div class="osi-name l1">Physical</div>
+        <div class="osi-analogy">Cables, signals, hardware</div>
+      </div>
+    </div>
+
+    <div class="script-box" style="margin-top:1.5rem">
+      <div class="script-label">MNEMONIC</div>
+      <div class="script-text">
+        <span class="highlight">Top → Bottom:</span> "All People Seem To Need Data Processing"<br>
+        <span class="highlight">Bottom → Top:</span> "Please Do Not Throw Sausage Pizza Away"<br><br>
+        <span class="action">Instructor tip: Write both on the board. Have students repeat them out loud 3x. Laugh at "sausage pizza." It sticks.</span>
+      </div>
+    </div>
+
+    <h3>// TCP/IP MODEL — 4-LAYER COMPARISON</h3>
+
+    <div class="analogy-card">
+      <div class="analogy-body" style="line-height:2">
+        <span style="color:#00d4ff">Application</span> → Maps to OSI layers 5, 6, 7 (HTTP, SMTP, DNS)<br>
+        <span style="color:#ffcc00">Transport</span> → Maps to OSI layer 4 (TCP, UDP)<br>
+        <span style="color:#ff8c00">Internet</span> → Maps to OSI layer 3 (IP, ICMP, ARP)<br>
+        <span style="color:#aaa">Network Access</span> → Maps to OSI layers 1 & 2 (Ethernet, WiFi)
+      </div>
+    </div>
+
+    <div class="script-box">
+      <div class="script-label">INSTRUCTOR TALKING POINT</div>
+      <div class="script-text">
+        "OSI is the <span class="highlight">theory</span>. TCP/IP is the <span class="highlight">reality</span>. Engineers use OSI to <i>talk about</i> problems. The internet actually runs on TCP/IP. Think of OSI as the textbook, TCP/IP as the street."
+      </div>
+    </div>
+  </div>
+
+  <!-- TCP vs UDP -->
+  <div class="section" id="sec-tcpudp">
+    <h3>// TCP vs UDP — FULL BREAKDOWN</h3>
+
+    <div class="compare-grid">
+      <div class="compare-card tcp-card">
+        <div class="compare-title tcp-title">// TCP</div>
+        <div class="compare-row">Connection-oriented (3-way handshake)</div>
+        <div class="compare-row">Guaranteed delivery — retransmits lost data</div>
+        <div class="compare-row">Ordered packets</div>
+        <div class="compare-row">Slower, but reliable</div>
+        <div class="compare-row">Used by: HTTP, HTTPS, email, file transfer</div>
+        <div class="compare-row">Analogy: Certified mail with signature</div>
+      </div>
+      <div class="compare-card udp-card">
+        <div class="compare-title udp-title">// UDP</div>
+        <div class="compare-row">Connectionless — just sends</div>
+        <div class="compare-row">No delivery confirmation</div>
+        <div class="compare-row">Packets can arrive out of order</div>
+        <div class="compare-row">Faster, but unreliable</div>
+        <div class="compare-row">Used by: gaming, video calls, DNS, live streaming</div>
+        <div class="compare-row">Analogy: Throwing flyers out a window</div>
+      </div>
+    </div>
+
+    <div class="script-box">
+      <div class="script-label">3-WAY HANDSHAKE SIMPLIFIED</div>
+      <div class="script-text">
+        "Before TCP sends anything, it does a little dance:<br><br>
+        <span class="highlight">SYN</span> — Your computer says: 'Hey, you there?'<br>
+        <span class="highlight">SYN-ACK</span> — Server replies: 'Yeah I'm here, you there?'<br>
+        <span class="highlight">ACK</span> — Your computer: 'Cool, let's talk.'<br><br>
+        That's it. Three messages. Connection established. Think of it like knocking on a door, someone answers, you confirm it's them, then you walk in."
+      </div>
+    </div>
+  </div>
+
+  <!-- LABS -->
+  <div class="section" id="sec-labs">
+    <h3>// LIVE LAB IDEAS</h3>
+
+    <div class="lab-box">
+      <div class="lab-title">⬡ LAB 1 — Find Your IP Address</div>
+      <span class="cmd">ipconfig</span>
+      <span class="cmd">ipconfig /all</span>
+      <div style="color:#557a4a; font-size:0.75rem; margin-top:0.75rem; line-height:1.7">
+        Mac/Linux: use <code style="color:#00ff41">ifconfig</code> or <code style="color:#00ff41">ip addr</code><br>
+        Ask students: "What's your IPv4 address? Is it public or private? How do you know?"<br>
+        Expected answer: 192.168.x.x = private. It starts with magic numbers.
+      </div>
+    </div>
+
+    <div class="lab-box">
+      <div class="lab-title">⬡ LAB 2 — Ping Test</div>
+      <span class="cmd">ping google.com</span>
+      <span class="cmd">ping 8.8.8.8</span>
+      <span class="cmd">ping 192.168.1.1</span>
+      <div style="color:#557a4a; font-size:0.75rem; margin-top:0.75rem; line-height:1.7">
+        Explain TTL (Time To Live) — how many hops before the packet dies.<br>
+        Compare latency to Google vs local router. "Why is your router faster to reach?"
+      </div>
+    </div>
+
+    <div class="lab-box">
+      <div class="lab-title">⬡ LAB 3 — Traceroute (Trace the Journey)</div>
+      <span class="cmd">tracert google.com</span>
+      <span class="cmd">traceroute google.com</span>
+      <div style="color:#557a4a; font-size:0.75rem; margin-top:0.75rem; line-height:1.7">
+        "Watch your data hop across the internet in real time. Each line = a router that touched your packet. Some are in your city. Some are in Europe. Your meme traveled further than you did today."
+      </div>
+    </div>
+
+    <div class="lab-box">
+      <div class="lab-title">⬡ LAB 4 — DNS Lookup</div>
+      <span class="cmd">nslookup google.com</span>
+      <span class="cmd">nslookup instagram.com</span>
+      <div style="color:#557a4a; font-size:0.75rem; margin-top:0.75rem; line-height:1.7">
+        "DNS is the internet's phone book. You type a name, it gives you the number (IP address). Without DNS you'd have to memorize 142.250.80.46 instead of google.com. You're welcome, DNS."
+      </div>
+    </div>
+
+    <div class="lab-box">
+      <div class="lab-title">⬡ LAB 5 — ARP Table (Bonus)</div>
+      <span class="cmd">arp -a</span>
+      <div style="color:#557a4a; font-size:0.75rem; margin-top:0.75rem; line-height:1.7">
+        Shows MAC address to IP address mappings on your local network. "These are the actual hardware addresses of devices near you on the same network. Layer 2 in action."
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ BANK -->
+  <div class="section" id="sec-quiz">
+    <h3>// INTERACTIVE QUIZ BANK — click to reveal answers</h3>
+
+    <div class="quiz-item" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q1. Your phone has the IP address 192.168.0.14. Is this public or private? How do you know?</div>
+      <div class="quiz-hint">[ tap to reveal ]</div>
+      <div class="quiz-a">Private! The 192.168.x.x range is reserved for private networks (like your home or school WiFi). Public IPs are assigned by your ISP and are globally unique. Private IPs only exist inside your local network — the router NATs them to a single public IP.</div>
+    </div>
+
+    <div class="quiz-item" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q2. You're building a video calling app. Do you use TCP or UDP? Why?</div>
+      <div class="quiz-hint">[ tap to reveal ]</div>
+      <div class="quiz-a">UDP! Video calls need to be real-time. If a packet is late or lost, you don't want the call to freeze and resend — you just want it to keep going. A slight glitch is way better than a 3-second freeze. UDP prioritizes speed over perfection.</div>
+    </div>
+
+    <div class="quiz-item" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q3. Which OSI layer does an IP address belong to?</div>
+      <div class="quiz-hint">[ tap to reveal ]</div>
+      <div class="quiz-a">Layer 3 — the Network Layer! IP addresses are used for routing data between different networks. MAC addresses are Layer 2 (Data Link). Port numbers are Layer 4 (Transport).</div>
+    </div>
+
+    <div class="quiz-item" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q4. What does DNS do? Give me the simple version.</div>
+      <div class="quiz-hint">[ tap to reveal ]</div>
+      <div class="quiz-a">DNS = Domain Name System. It's the internet's phonebook. You type "google.com" and DNS translates that to an IP address (like 142.250.80.46) so your computer knows where to actually connect. Without DNS, you'd have to memorize IP addresses for everything.</div>
+    </div>
+
+    <div class="quiz-item" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q5. What happens during the TCP 3-way handshake?</div>
+      <div class="quiz-hint">[ tap to reveal ]</div>
+      <div class="quiz-a">Step 1: Client sends SYN ("Hey, you there?"). Step 2: Server responds SYN-ACK ("Yeah, I'm here!"). Step 3: Client sends ACK ("Cool, let's talk!"). After that, the connection is established and data can flow. This ensures both sides are ready before a single byte of real data is sent.</div>
+    </div>
+
+    <div class="quiz-item" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q6. What's the difference between a router and a switch?</div>
+      <div class="quiz-hint">[ tap to reveal ]</div>
+      <div class="quiz-a">Switch = Layer 2. Connects devices WITHIN the same network using MAC addresses. Like the hallways inside a building. Router = Layer 3. Connects DIFFERENT networks using IP addresses. Like the road between buildings. Your home router does both, which confuses people.</div>
+    </div>
+
+    <div class="quiz-item" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q7. If TCP/IP has 4 layers and OSI has 7 — which one does the internet actually use?</div>
+      <div class="quiz-hint">[ tap to reveal ]</div>
+      <div class="quiz-a">TCP/IP! OSI is a reference model — it's great for understanding and troubleshooting, but it was never fully implemented in practice. The internet runs on TCP/IP. OSI is the academic blueprint; TCP/IP is the building.</div>
+    </div>
+  </div>
+
+  <!-- COMMON MISTAKES -->
+  <div class="section" id="sec-mistakes">
+    <h3>// COMMON STUDENT MISTAKES</h3>
+
+    <div class="mistake-item">
+      <div class="mistake-num">01</div>
+      <div>
+        <div class="mistake-text">Confusing IP address with MAC address. Students think they're the same thing or use them interchangeably.</div>
+        <div class="mistake-fix">→ Fix: IP = logical address (can change), MAC = physical address (burned into hardware). IP is like your current home. MAC is like your birthplace.</div>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-num">02</div>
+      <div>
+        <div class="mistake-text">Thinking the OSI model is what the internet actually uses — trying to map every tool to a specific layer rigidly.</div>
+        <div class="mistake-fix">→ Fix: OSI is a reference model. Real life is messier. Teach it as a communication tool, not a strict law.</div>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-num">03</div>
+      <div>
+        <div class="mistake-text">Saying "TCP is always better than UDP because it's reliable." Students assume reliability = superior.</div>
+        <div class="mistake-fix">→ Fix: Context matters. A live game doesn't need every packet — it needs speed. Right tool for the right job.</div>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-num">04</div>
+      <div>
+        <div class="mistake-text">Confusing subnets with IP addresses. Thinking 192.168.1.0/24 is an IP address for a specific device.</div>
+        <div class="mistake-fix">→ Fix: The /24 is the subnet mask. It defines the network boundary. 192.168.1.0 is the network address — no device owns it. Explain with the neighborhood analogy.</div>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-num">05</div>
+      <div>
+        <div class="mistake-text">Memorizing layer names without understanding what they do. Can recite OSI layers but can't say why they matter.</div>
+        <div class="mistake-fix">→ Fix: Never teach the mnemonic before the story. Always explain what each layer does first, then give the memory trick.</div>
+      </div>
+    </div>
+
+    <div class="mistake-item">
+      <div class="mistake-num">06</div>
+      <div>
+        <div class="mistake-text">Thinking "ping" is just a speed test. Missing that ping also reveals latency, packet loss, and DNS resolution.</div>
+        <div class="mistake-fix">→ Fix: Walk through a full ping result during the lab. Point out TTL, ms values, and what "Request timed out" actually means.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CCNA PATH -->
+  <div class="section" id="sec-ccna">
+    <h3>// CCNA CERTIFICATION ROADMAP</h3>
+
+    <div class="script-box">
+      <div class="script-label">INSTRUCTOR HYPE SCRIPT</div>
+      <div class="script-text">
+        "Everything we covered today? That's the foundation of CCNA. Cisco Certified Network Associate. It's one of the most recognized networking certs in the world, and <span class="highlight">it starts exactly here</span> — with what you just learned.<br><br>
+        CCNA certified engineers earn between <span class="highlight">$65,000 and $100,000+</span> in their first roles. And it took you 90 minutes to cover 20% of it. Imagine what's next."
+      </div>
+    </div>
+
+    <div class="ccna-tier">
+      <div class="ccna-item">
+        <div class="ccna-dot">1</div>
+        <div class="ccna-body">
+          <div class="ccna-ttitle">Network Fundamentals (TODAY)</div>
+          <div class="ccna-tdesc">OSI model, TCP/IP, IP addressing, protocols, subnetting basics. You just did this. It counts. ~20% of CCNA exam.</div>
+        </div>
+      </div>
+      <div class="ccna-item">
+        <div class="ccna-dot">2</div>
+        <div class="ccna-body">
+          <div class="ccna-ttitle">Network Access & Switching</div>
+          <div class="ccna-tdesc">VLANs, STP, EtherChannel, switch configuration. How Cisco switches actually work at Layer 2.</div>
+        </div>
+      </div>
+      <div class="ccna-item">
+        <div class="ccna-dot">3</div>
+        <div class="ccna-body">
+          <div class="ccna-ttitle">IP Connectivity & Routing</div>
+          <div class="ccna-tdesc">Static routes, OSPF, IPv6, router configuration. How packets find their way across networks.</div>
+        </div>
+      </div>
+      <div class="ccna-item">
+        <div class="ccna-dot">4</div>
+        <div class="ccna-body">
+          <div class="ccna-ttitle">IP Services</div>
+          <div class="ccna-tdesc">DHCP, NAT, NTP, QoS, SNMP. The services that make networks actually useful.</div>
+        </div>
+      </div>
+      <div class="ccna-item">
+        <div class="ccna-dot">5</div>
+        <div class="ccna-body">
+          <div class="ccna-ttitle">Security Fundamentals</div>
+          <div class="ccna-tdesc">ACLs, port security, VPNs, firewall basics. How to protect what you've built.</div>
+        </div>
+      </div>
+      <div class="ccna-item">
+        <div class="ccna-dot">6</div>
+        <div class="ccna-body">
+          <div class="ccna-ttitle">Automation & Programmability</div>
+          <div class="ccna-tdesc">REST APIs, JSON, Python for networking, SDN concepts. The future of networking — right now.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analogy-card" style="margin-top:1rem">
+      <div class="analogy-body" style="text-align:center; color:#00ff41; font-family:'Orbitron',monospace; font-size:0.75rem; letter-spacing:2px; line-height:2">
+        EXAM CODE: 200-301<br>
+        <span style="color:#557a4a">DURATION: 120 MINUTES &nbsp;|&nbsp; ~120 QUESTIONS &nbsp;|&nbsp; PASSING: 825/1000</span><br>
+        <span style="color:#ffcc00">RECOMMENDED STUDY: Cisco NetAcad • Packet Tracer • Jeremy's IT Lab (YouTube)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">🐍 SNAKE CHAOS HOUSE &nbsp;•&nbsp; NETWORK ESSENTIALS v1.0 &nbsp;•&nbsp; MAKE THEM LOVE NETWORKING</div>
+  </div>
+
+</div>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
